@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventory Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div id="loading" class="loading">
+    <div class="spinner"></div>
+    <p>Loading IMS...</p>
+  </div>
+  <div id="toastContainer" class="toast-container"></div>
+  <aside id="sidebar" class="sidebar">
+    <div class="brand">
+      <div class="brand-logo"><i class="fa-solid fa-boxes-stacked"></i></div>
+      <div>
+        <h1 id="brandName">IMS Pro</h1><span>Small Business Suite</span>
+      </div>
+    </div>
+    <button id="collapseBtn" class="collapse-btn" title="Collapse sidebar"><i class="fa-solid fa-bars"></i></button>
+    <nav class="nav">
+      <button class="nav-link active" data-section="dashboard"><i
+          class="fa-solid fa-chart-line"></i><span>Dashboard</span></button>
+      <button class="nav-link" data-section="products"><i class="fa-solid fa-box"></i><span>Products</span></button>
+      <button class="nav-link" data-section="suppliers"><i
+          class="fa-solid fa-truck-field"></i><span>Suppliers</span></button>
+      <button class="nav-link" data-section="customers"><i class="fa-solid fa-users"></i><span>Customers</span></button>
+      <button class="nav-link" data-section="purchase"><i
+          class="fa-solid fa-cart-plus"></i><span>Purchase</span></button>
+      <button class="nav-link" data-section="sales"><i class="fa-solid fa-cash-register"></i><span>Sales</span></button>
+      <button class="nav-link" data-section="inventory"><i
+          class="fa-solid fa-warehouse"></i><span>Inventory</span></button>
+      <button class="nav-link" data-section="reports"><i
+          class="fa-solid fa-file-lines"></i><span>Reports</span></button>
+      <button class="nav-link" data-section="settings"><i class="fa-solid fa-gear"></i><span>Settings</span></button>
+      <button id="logoutBtn" class="nav-link"><i
+          class="fa-solid fa-right-from-bracket"></i><span>Logout</span></button>
+    </nav>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <button id="mobileMenuBtn" class="icon-btn"><i class="fa-solid fa-bars"></i></button>
+      <div class="search-wrap"><i class="fa-solid fa-magnifying-glass"></i><input id="globalSearch" type="search"
+          placeholder="Global search: products, SKU, suppliers, invoices..." /></div>
+      <div class="top-actions">
+        <button id="refreshBtn" class="icon-btn" title="Refresh dashboard"><i class="fa-solid fa-rotate"></i></button>
+        <button id="darkModeBtn" class="icon-btn" title="Toggle dark mode"><i class="fa-solid fa-moon"></i></button>
+        <button id="addQuickBtn" class="gradient-btn"><i class="fa-solid fa-plus"></i> Quick Add</button>
+      </div>
+    </header>
+
+    <section id="dashboard" class="section active">
+      <div class="section-head">
+        <div>
+          <h2>Dashboard</h2>
+          <p>Real-time overview of inventory, purchases, sales and profit.</p>
+        </div><button class="outline-btn" onclick="seedDemoData()"><i class="fa-solid fa-wand-magic-sparkles"></i> Load
+          Demo Data</button>
+      </div>
+      <div id="summaryCards" class="card-grid stats-grid"></div>
+      <div class="charts-grid">
+        <div class="card chart-card">
+          <h3>Monthly Sales</h3><canvas id="salesChart"></canvas>
+        </div>
+        <div class="card chart-card">
+          <h3>Monthly Purchase</h3><canvas id="purchaseChart"></canvas>
+        </div>
+        <div class="card chart-card">
+          <h3>Profit vs Loss</h3><canvas id="profitChart"></canvas>
+        </div>
+        <div class="card chart-card">
+          <h3>Stock Distribution</h3><canvas id="stockChart"></canvas>
+        </div>
+        <div class="card chart-card wide">
+          <h3>Top Selling Products</h3><canvas id="topProductsChart"></canvas>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <h3>Low Stock Alerts</h3><span id="lowStockCount" class="badge danger">0</span>
+          </div>
+          <div id="lowStockList" class="list"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Recent Activity</h3><i class="fa-solid fa-clock-rotate-left muted"></i>
+          </div>
+          <div id="activityList" class="timeline"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="products" class="section module-section">
+      <div class="section-head">
+        <div>
+          <h2>Products</h2>
+          <p>Manage products, prices, barcode, SKU and stock rules.</p>
+        </div>
+        <div class="actions"><button class="outline-btn" onclick="exportCSV('products')"><i
+              class="fa-solid fa-file-export"></i> Export</button><label class="outline-btn file-label"><i
+              class="fa-solid fa-file-import"></i> Import CSV<input id="productCsv" type="file" accept=".csv"
+              hidden></label><button class="gradient-btn" onclick="openProductModal()"><i class="fa-solid fa-plus"></i>
+            Add Product</button></div>
+      </div>
+      <div class="toolbar"><input id="productSearch" type="search" placeholder="Search product, SKU or barcode"><select
+          id="categoryFilter">
+          <option value="">All Categories</option>
+        </select><select id="supplierFilter">
+          <option value="">All Suppliers</option>
+        </select><select id="productSort">
+          <option value="name">Sort: Name</option>
+          <option value="quantity">Sort: Quantity</option>
+          <option value="sellingPrice">Sort: Price</option>
+          <option value="dateAdded">Sort: Date</option>
+        </select></div>
+      <div class="card table-card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Image</th>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Supplier</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>SKU / Barcode</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="productsTable"></tbody>
+          </table>
+        </div>
+        <div id="productsPagination" class="pagination"></div>
+      </div>
+    </section>
+
+    <section id="suppliers" class="section module-section">
+      <div class="section-head">
+        <div>
+          <h2>Suppliers</h2>
+          <p>Add suppliers and view purchase history.</p>
+        </div><button class="gradient-btn" onclick="openSupplierModal()"><i class="fa-solid fa-plus"></i> Add
+          Supplier</button>
+      </div>
+      <div class="toolbar"><input id="supplierSearch" type="search" placeholder="Search supplier, company, phone"></div>
+      <div class="card table-card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Company</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>GST</th>
+                <th>Address</th>
+                <th>Purchases</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="suppliersTable"></tbody>
+          </table>
+        </div>
+        <div id="suppliersPagination" class="pagination"></div>
+      </div>
+    </section>
+
+    <section id="customers" class="section module-section">
+      <div class="section-head">
+        <div>
+          <h2>Customers</h2>
+          <p>Customer records and sales history.</p>
+        </div><button class="gradient-btn" onclick="openCustomerModal()"><i class="fa-solid fa-plus"></i> Add
+          Customer</button>
+      </div>
+      <div class="toolbar"><input id="customerSearch" type="search" placeholder="Search customer, email, phone"></div>
+      <div class="card table-card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Address</th>
+                <th>Sales</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="customersTable"></tbody>
+          </table>
+        </div>
+        <div id="customersPagination" class="pagination"></div>
+      </div>
+    </section>
+
+    <section id="purchase" class="section">
+      <div class="section-head">
+        <div>
+          <h2>Purchase</h2>
+          <p>Purchases automatically increase product stock.</p>
+        </div><button class="gradient-btn" onclick="openPurchaseModal()"><i class="fa-solid fa-cart-plus"></i> New
+          Purchase</button>
+      </div>
+      <div class="card table-card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Invoice</th>
+                <th>Date</th>
+                <th>Supplier</th>
+                <th>Product</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Total</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="purchasesTable"></tbody>
+          </table>
+        </div>
+        
+        <div id="purchasesPagination" class="pagination"></div>
+      </div>
+    </section>
+
+    <section id="sales" class="section">
+      <div class="section-head">
+        <div>
+          <h2>Sales</h2>
+          <p>Sales reduce stock, calculate tax, discounts and profit.</p>
+        </div><button class="gradient-btn" onclick="openSaleModal()"><i class="fa-solid fa-cash-register"></i> New
+          Sale</button>
+      </div>
+      <div class="card table-card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Invoice</th>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Product</th>
+                <th>Qty</th>
+                <th>Revenue</th>
+                <th>Profit</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="salesTable"></tbody>
+          </table>
+        </div>
+        <div id="salesPagination" class="pagination"></div>
+      </div>
+    </section>
+
+    <section id="inventory" class="section">
+      <div class="section-head">
+        <div>
+          <h2>Inventory</h2>
+          <p>Current stock value, low stock, damaged and returned stock adjustments.</p>
+        </div><button class="gradient-btn" onclick="openAdjustmentModal()"><i class="fa-solid fa-sliders"></i> Stock
+          Adjustment</button>
+      </div>
+      <div class="card table-card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Current Qty</th>
+                <th>Minimum Qty</th>
+                <th>Stock Value</th>
+                <th>Expected Revenue</th>
+                <th>Expected Profit</th>
+                <th>Margin</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryTable"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Stock Timeline</h3>
+        <div id="stockTimeline" class="timeline"></div>
+      </div>
+    </section>
+
+    <section id="reports" class="section">
+      <div class="section-head">
+        <div>
+          <h2>Reports</h2>
+          <p>Generate sales, purchase, supplier, customer, inventory and profit/loss reports.</p>
+        </div><button class="outline-btn" onclick="exportCurrentReport()"><i class="fa-solid fa-download"></i> Export
+          Current CSV</button>
+      </div>
+      <div class="card report-controls"><select id="reportType">
+          <option value="dailySales">Daily Sales</option>
+          <option value="weeklySales">Weekly Sales</option>
+          <option value="monthlySales">Monthly Sales</option>
+          <option value="yearlySales">Yearly Sales</option>
+          <option value="purchase">Purchase Report</option>
+          <option value="supplier">Supplier Report</option>
+          <option value="customer">Customer Report</option>
+          <option value="inventory">Inventory Report</option>
+          <option value="profit">Profit Report</option>
+          <option value="loss">Loss Report</option>
+        </select><input type="date" id="reportFrom"><input type="date" id="reportTo"><button class="gradient-btn"
+          onclick="generateReport()">Generate Report</button></div>
+      <div id="reportSummary" class="card-grid stats-grid"></div>
+      <div class="card table-card">
+        <div class="table-wrap">
+          <table id="reportTable">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="settings" class="section">
+      <div class="section-head">
+        <div>
+          <h2>Settings</h2>
+          <p>Company profile, invoice defaults, tax and visual theme.</p>
+        </div>
+      </div>
+      <form id="settingsForm" class="card form-grid settings-form"><label>Company Name<input name="companyName"
+            required></label><label>Logo URL<input name="logo" placeholder="https://..."></label><label>Currency<input
+            name="currency" required value="₹"></label><label>Tax Percentage<input name="taxPercentage" type="number"
+            min="0" step="0.01"></label><label>Invoice Prefix<input name="invoicePrefix"
+            required></label><label>Theme<select name="theme">
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select></label>
+        <div class="form-actions"><button class="gradient-btn" type="submit">Save Settings</button><button
+            class="outline-btn" type="button" onclick="resetAllData()">Reset All Data</button></div>
+      </form>
+    </section>
+  </main>
+
+  <div id="modalBackdrop" class="modal-backdrop"></div>
+  <div id="appModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3 id="modalTitle">Modal</h3><button class="icon-btn" onclick="closeModal()"><i
+          class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="modalBody" class="modal-body"></div>
+  </div>
+  <script src="script.js"></script>
+</body>
+
+</html>
