@@ -30,9 +30,9 @@
     <nav class="nav">
       <button class="nav-link active" data-section="dashboard"><i
           class="fa-solid fa-chart-line"></i><span>Dashboard</span></button>
-      <button class="nav-link" data-section="products"><i class="fa-solid fa-box"></i><span>Products</span></button>
       <button class="nav-link" data-section="suppliers"><i
           class="fa-solid fa-truck-field"></i><span>Suppliers</span></button>
+      <button class="nav-link" data-section="products"><i class="fa-solid fa-box"></i><span>Products</span></button>
       <button class="nav-link" data-section="customers"><i class="fa-solid fa-users"></i><span>Customers</span></button>
       <button class="nav-link" data-section="purchase"><i
           class="fa-solid fa-cart-plus"></i><span>Purchase</span></button>
@@ -42,8 +42,7 @@
       <button class="nav-link" data-section="reports"><i
           class="fa-solid fa-file-lines"></i><span>Reports</span></button>
       <button class="nav-link" data-section="settings"><i class="fa-solid fa-gear"></i><span>Settings</span></button>
-      <button id="logoutBtn" class="nav-link"><i
-          class="fa-solid fa-right-from-bracket"></i><span>Logout</span></button>
+      <button id="logoutBtn" class="nav-link"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></button>
     </nav>
   </aside>
   <main class="main">
@@ -63,8 +62,7 @@
         <div>
           <h2>Dashboard</h2>
           <p>Real-time overview of inventory, purchases, sales and profit.</p>
-        </div><button class="outline-btn" onclick="seedDemoData()"><i class="fa-solid fa-wand-magic-sparkles"></i> Load
-          Demo Data</button>
+        </div>
       </div>
       <div id="summaryCards" class="card-grid stats-grid"></div>
       <div class="charts-grid">
@@ -231,7 +229,7 @@
             <tbody id="purchasesTable"></tbody>
           </table>
         </div>
-        
+
         <div id="purchasesPagination" class="pagination"></div>
       </div>
     </section>
